@@ -1,0 +1,17 @@
+{
+  "lambda_pente": 0.9012115030821936,
+  "lambda_benettin": 0.9020373885984612,
+  "lambda_reference": 0.9056,
+  "temps_doublement": 0.7691281993065372,
+  "saturation": 18.57437603940624,
+  "tolerance": 1.857437603940624,
+  "horizon_formule": 16.017004237322872,
+  "horizon_mesure_median": 14.967500000000001,
+  "horizon_mesure_q10": 13.0445,
+  "horizon_mesure_q90": 17.3225,
+  "n_doublements": 20.82488231710156,
+  "jours_tau1.5_ratio100": 9.965784284662087,
+  "jours_tau1.5_ratio1000": 14.948676426993131,
+  "jours_tau2.0_ratio100": 13.287712379549449,
+  "jours_tau2.0_ratio1000": 19.931568569324174
+}

@@ -1,0 +1,435 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{rapport-ash}   % style commun des rapports (noir et blanc)
+
+\begin{document}
+\titrerapport{Jusqu'à combien de jours peut-on prévoir la météo ?}
+             {Le système de Lorenz, l'effet papillon et l'exposant de Lyapunov}
+             {}
+
+\begin{cle}
+\textbf{En bref.} Deux simulations du système de Lorenz qui ne diffèrent que d'un millionième
+au départ restent indiscernables pendant longtemps, puis n'ont plus rien en commun.
+L'erreur double toutes les $0{,}77$ unité de temps : c'est l'exposant de Lyapunov
+$\lambda = 0{,}901$, à $0{,}5\,\%$ de la valeur de référence $0{,}9056$.
+L'horizon de prévisibilité vaut \textbf{15 unités de Lorenz}. Transposé à l'atmosphère, il
+donne \textbf{environ deux semaines}. Et surtout, il ne croît que comme le
+\emph{logarithme} de la précision des mesures : les mesurer dix fois mieux ne fait gagner
+qu'environ cinq jours.
+\end{cle}
+
+%=============================================================
+\section{Problématique}
+
+La prévision du lendemain se trompe rarement ; celle à trois jours reste bonne ; au-delà d'une
+dizaine de jours, elle ne vaut guère mieux que les moyennes saisonnières. Pourtant, les lois
+physiques qui gouvernent l'air sont connues depuis longtemps et les ordinateurs sont de plus en
+plus puissants. D'où vient cette limite, et peut-on la chiffrer ?
+
+L'intuition naïve voudrait qu'une petite erreur sur l'état initial de l'atmosphère produise une
+petite erreur sur la prévision. En 1961, le météorologue Edward Lorenz découvre par accident que
+c'est faux. Pour relancer une simulation, il recopie un résultat intermédiaire arrondi,
+$0{,}506$ au lieu de $0{,}506127$. En quelques mois de temps simulé, la nouvelle prévision
+n'a plus rien à voir avec l'ancienne. Une différence d'un dix-millième avait suffi. Lorenz en tire
+en 1963 un modèle minimal à trois variables, et l'image qui le rendra célèbre : le battement d'ailes
+d'un papillon au Brésil peut-il déclencher une tornade au Texas ?
+
+\begin{cle}
+\textbf{Question.} Si l'on connaissait l'état de l'atmosphère presque parfaitement, combien de
+temps une prévision resterait-elle fiable ? Et que gagnerait-on à le mesurer encore mieux ?
+\end{cle}
+
+Pour y répondre, on rejoue l'expérience de Lorenz de façon contrôlée : deux simulations
+identiques à un millionième près, dont on mesure la vitesse d'écartement, puis que l'on convertit
+en un horizon de prévision exprimé en jours.
+
+%=============================================================
+\section{Définitions des termes}
+
+Cette partie présente, sans prérequis, les six notions dont on a besoin.
+
+\begin{defi}{Système dynamique.}
+Un ensemble de grandeurs qui évoluent dans le temps selon une règle fixe. Ici, trois nombres
+$(x,y,z)$ décrivent l'état du système, et des équations disent à quelle vitesse chacun change en
+fonction des trois. Connaître l'état à un instant suffit, en principe, à connaître tout le futur :
+le système est \emph{déterministe}. On représente l'état par un point dans l'espace à trois
+dimensions ; au fil du temps, ce point trace une courbe appelée \emph{trajectoire}.
+\end{defi}
+
+\begin{defi}{Attracteur étrange.}
+Quel que soit son point de départ, la trajectoire du système de Lorenz finit par s'enrouler sur une
+même forme, sans jamais repasser deux fois au même endroit (figure~\ref{fig:attracteur}). Cette
+forme attire les trajectoires, d'où le nom d'\emph{attracteur}. Elle est dite \emph{étrange} car
+sa structure est fractale : feuilletée à l'infini, de dimension environ $2{,}06$, entre une
+surface et un volume. Le point saute d'une aile du papillon à l'autre de façon imprévisible,
+comme le temps alterne entre régimes.
+\end{defi}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\linewidth,height=6.2cm,xlabel={$x$},ylabel={$z$},
+  xmin=-22,xmax=22,ymin=0,ymax=52,axis lines=left]
+\addplot[couleurA!85,line width=0.3pt] table[x=x,y=z] {donnees/attracteur.dat};
+\node[font=\footnotesize] at (axis cs:-12,46) {aile gauche};
+\node[font=\footnotesize] at (axis cs:12,46) {aile droite};
+\end{axis}
+\end{tikzpicture}
+\caption{L'attracteur de Lorenz, vu dans le plan $(x,z)$ : une seule trajectoire, suivie pendant
+25 unités de temps, dessine le célèbre « papillon ».}
+\label{fig:attracteur}
+\end{figure}
+
+\begin{defi}{Sensibilité aux conditions initiales.}
+Deux états de départ très proches donnent des trajectoires qui s'écartent de plus en plus vite,
+jusqu'à devenir sans rapport (figure~\ref{fig:schema}). Le système reste déterministe, mais la
+moindre incertitude sur le départ finit par tout envahir. C'est la définition du \emph{chaos},
+et c'est exactement ce que le langage courant appelle l'\emph{effet papillon}.
+\end{defi}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.05]
+  \coordinate (A) at (0,0); \coordinate (B) at (0,0.18);
+  \draw[serieA] (A) .. controls (3,0.2) and (5,0.1) .. (7,-1.3);
+  \draw[serieB] (B) .. controls (3,0.45) and (5,0.9) .. (7,2.0);
+  \fill[couleurA] (A) circle (2.2pt); \fill[couleurB] (B) circle (2.2pt);
+  \draw[<->] (-0.35,0) -- (-0.35,0.18) node[left,midway,font=\small]{$\delta_0$};
+  \draw[<->,repere] (3.5,0.17) -- (3.5,0.68) node[right,midway,font=\small]{$\delta_0\,e^{\lambda t}$};
+  \draw[<->] (7.35,-1.3) -- (7.35,2.0) node[right,midway,font=\small]{$\delta(t)$ : plus rien en commun};
+  \node[font=\footnotesize,below,couleurA] at (1.2,-0.05) {simulation 1 (trait plein)};
+  \node[font=\footnotesize,above,couleurB] at (1.2,0.32) {simulation 2 (tirets)};
+\end{tikzpicture}
+\caption{Sensibilité aux conditions initiales : un écart initial $\delta_0$ minuscule croît
+exponentiellement, comme $\delta_0\,e^{\lambda t}$, jusqu'à la taille de l'attracteur.}
+\label{fig:schema}
+\end{figure}
+
+\begin{defi}{Exposant de Lyapunov $\lambda$.}
+Le taux auquel croît un petit écart : $\delta(t) \approx \delta_0\,e^{\lambda t}$. Plus $\lambda$
+est grand, plus le système oublie vite son état initial. Un $\lambda$ positif signe le chaos ; un
+$\lambda$ négatif signifierait au contraire que les erreurs se résorbent.
+\end{defi}
+
+\begin{defi}{Temps de doublement $\tau_2$.}
+La durée au bout de laquelle l'erreur a doublé : $\tau_2 = \ln 2/\lambda$. C'est la traduction
+la plus parlante de $\lambda$. Après $n$ temps de doublement, l'erreur est multipliée par $2^n$ :
+dix doublements la multiplient par environ mille, vingt par environ un million.
+\end{defi}
+
+\begin{defi}{Horizon de prévisibilité $T$.}
+Le temps au bout duquel l'erreur atteint un seuil $\Delta$ au-delà duquel la prévision n'est plus
+utile, parce que les deux simulations « ne se ressemblent plus ». Au-delà de $T$, prévoir l'état
+du système ne fait pas mieux que tirer un état au hasard sur l'attracteur.
+\end{defi}
+
+%=============================================================
+\section{Méthodes}
+
+\subsection{Le modèle}
+Le système de Lorenz est une version extrêmement simplifiée de la convection : une couche d'air
+chauffée par le bas, dont l'air chaud monte et l'air froid redescend en rouleaux. La variable $x$
+mesure l'intensité de ce mouvement de convection, $y$ l'écart de température entre courants
+ascendants et descendants, et $z$ la déformation du profil vertical de température. On garde les
+paramètres classiques de Lorenz, pour lesquels le comportement est chaotique.
+
+\subsection{L'expérience des jumelles}
+La démarche suit quatre étapes, résumées sur la figure~\ref{fig:pipeline}.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Choisir des départs réalistes.} On lance 200 trajectoires et on les laisse tourner
+  50 unités de temps, pour qu'elles aient rejoint l'attracteur.
+  \item \textbf{Créer les jumelles.} À chaque point de départ, on associe une seconde simulation
+  identique, à ceci près que $x$ est augmenté d'un millionième.
+  \item \textbf{Mesurer l'écart.} On suit la distance $\delta(t)$ entre chaque paire, et l'on mesure
+  sa vitesse de croissance, c'est-à-dire $\lambda$. On le vérifie par une seconde méthode
+  indépendante, celle de Benettin, et par la valeur publiée.
+  \item \textbf{En déduire l'horizon}, d'abord en unités du modèle, puis en jours grâce à deux
+  caractéristiques connues de l'atmosphère réelle.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.55cm,
+  box/.style={boite,
+  minimum height=1.25cm,text width=2.75cm},>=Stealth]
+  \node[box] (a) {200 départs\\sur l'attracteur};
+  \node[box,right=of a] (b) {jumelles\\décalées de $10^{-6}$};
+  \node[box,right=of b] (c) {pente de $\ln\delta(t)$\\$\Rightarrow\lambda$};
+  \node[box,right=of c,fill=couleurB!18,draw=couleurB!80!black,line width=0.9pt] (d) {horizon $T$\\puis en jours};
+  \draw[->,thick] (a) -- (b); \draw[->,thick] (b) -- (c); \draw[->,thick] (c) -- (d);
+  \node[below=0.25cm of c,font=\footnotesize,black!60] {validé par Benettin et la littérature};
+\end{tikzpicture}
+\caption{Les étapes de l'expérience.}
+\label{fig:pipeline}
+\end{figure}
+
+%=============================================================
+\section{Calculs}
+
+\subsection{Les équations et leur résolution}
+Le système de Lorenz (1963) s'écrit, avec $\sigma = 10$, $\rho = 28$ et $\beta = 8/3$ :
+\begin{equation}
+\dot x = \sigma\,(y - x), \qquad
+\dot y = x\,(\rho - z) - y, \qquad
+\dot z = x\,y - \beta\,z .
+\label{eq:lorenz}
+\end{equation}
+Notons $\mathbf{s} = (x,y,z)$ et $\dot{\mathbf{s}} = f(\mathbf{s})$. Ces équations n'ont pas de
+solution explicite ; on les résout numériquement par la méthode de Runge-Kutta d'ordre 4, avec un
+pas $h = 0{,}005$ :
+\[
+\begin{gathered}
+\mathbf{s}_{n+1} = \mathbf{s}_n + \tfrac{h}{6}\,(k_1 + 2k_2 + 2k_3 + k_4),\\
+k_1 = f(\mathbf{s}_n),\quad k_2 = f(\mathbf{s}_n + \tfrac h2 k_1),\quad k_3 = f(\mathbf{s}_n + \tfrac h2 k_2),\quad
+k_4 = f(\mathbf{s}_n + h k_3).
+\end{gathered}
+\]
+Au passage, la divergence du champ vaut $\nabla\!\cdot f = -(\sigma + 1 + \beta) \approx -13{,}7$ :
+les volumes de l'espace des phases se contractent très vite, ce qui explique que les trajectoires
+s'écrasent sur un objet d'épaisseur nulle, l'attracteur.
+
+\subsection{Pourquoi l'écart croît exponentiellement}
+Écrivons la seconde trajectoire $\mathbf{s} + \boldsymbol{\delta}$, avec $\boldsymbol\delta$
+petit. Un développement au premier ordre donne
+\[
+\dot{\boldsymbol\delta} = J(\mathbf{s}(t))\,\boldsymbol\delta,
+\qquad
+J = \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix}.
+\]
+L'écart obéit donc à une équation \emph{linéaire} : il est multiplié, à chaque instant, par une
+matrice qui l'étire dans certaines directions. En moyenne le long de la trajectoire, cet étirement
+se fait à un taux constant, et la norme de l'écart croît comme une exponentielle. Ce taux moyen est
+l'exposant de Lyapunov :
+\begin{equation}
+\lambda = \lim_{t\to\infty}\ \lim_{\delta_0\to 0}\ \frac{1}{t}\,\ln\frac{\delta(t)}{\delta_0}
+\qquad\Longleftrightarrow\qquad \delta(t) \approx \delta_0\,e^{\lambda t}.
+\label{eq:lyap}
+\end{equation}
+
+\subsection{Deux mesures de $\lambda$}
+\textbf{Par la pente.} En échelle logarithmique, l'exponentielle devient une droite :
+$\ln\delta(t) \approx \ln\delta_0 + \lambda t$. On moyenne $\ln\delta(t)$ sur les 200 paires et on
+ajuste une droite par moindres carrés pendant la phase de croissance, entre $10\,\delta_0$ et $10\,\%$
+de la saturation ; sa pente est $\lambda$.
+
+\textbf{Par la méthode de Benettin (validation).} Sur une seule longue trajectoire, on laisse
+l'écart grandir pendant $\tau = 1$ unité, on note le facteur de croissance $d_k/d_0$, puis on
+ramène l'écart à $d_0 = 10^{-8}$ sans changer sa direction, et on recommence :
+\[
+\lambda \approx \frac{1}{N\tau}\sum_{k=1}^{N} \ln\frac{d_k}{d_0}, \qquad N\tau = 500 .
+\]
+La renormalisation empêche l'écart de saturer, ce qui permet de moyenner très longtemps.
+
+\subsection{L'horizon, et pourquoi il croît comme un logarithme}
+L'horizon est l'instant où $\delta_0\,e^{\lambda T} = \Delta$. En isolant $T$ :
+\begin{equation}
+\boxed{\;T = \frac{1}{\lambda}\,\ln\frac{\Delta}{\delta_0} = \tau_2\,\log_2\frac{\Delta}{\delta_0}\;}
+\qquad\text{avec}\qquad \tau_2 = \frac{\ln 2}{\lambda}.
+\label{eq:horizon}
+\end{equation}
+Cette formule est le cœur du sujet. Elle dit que l'horizon est \emph{le nombre de doublements
+nécessaires pour passer de l'erreur initiale au seuil, multiplié par la durée d'un doublement}.
+
+Or ce nombre de doublements ne dépend que du \emph{rapport} $\Delta/\delta_0$, et seulement par son
+logarithme. Diviser l'erreur initiale par 10 n'ajoute que $\log_2 10 \approx 3{,}3$ doublements,
+soit un gain fixe de $\ln 10/\lambda \approx 2{,}6$ unités de temps, quelle que soit la précision
+déjà atteinte. Passer d'un millième à un millionième, mille fois mieux, n'ajoute que
+$3 \times 2{,}6 \approx 7{,}7$ unités. La figure~\ref{fig:log} trace cette loi.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=5.8cm,xmode=log,x dir=reverse,
+  xlabel={erreur initiale $\delta_0$ (de plus en plus précise $\rightarrow$)},
+  ylabel={horizon $T$ (unités de Lorenz)},xmin=1e-12,xmax=1e-1,ymin=0,ymax=34,
+  grid=major,legend pos=north west]
+\addplot[serieA,domain=1e-12:1e-1,samples=60] {ln(1.8574/x)/0.9012};
+\addlegendentry{$T = \ln(\Delta/\delta_0)/\lambda$}
+\addplot[only marks,mark=square*,mark size=2.6pt,couleurB] coordinates {(1e-6,14.97)};
+\addlegendentry{horizon mesuré, $\delta_0 = 10^{-6}$}
+\draw[couleurD,thick,-{Stealth}] (axis cs:1e-3,{ln(1.8574/1e-3)/0.9012}) -- (axis cs:1e-4,{ln(1.8574/1e-3)/0.9012})
+  -- (axis cs:1e-4,{ln(1.8574/1e-4)/0.9012});
+\node[font=\footnotesize,below,align=center,couleurD] at (axis cs:3e-4,{ln(1.8574/1e-3)/0.9012-0.3}) {$\times 10$ en précision\\$=+2{,}6$ unités};
+\end{axis}
+\end{tikzpicture}
+\caption{L'horizon de prévisibilité en fonction de la précision initiale. En abscisse
+logarithmique, la loi est une droite : chaque gain d'un facteur 10 sur la précision n'ajoute
+que la même petite marche de $2{,}6$ unités.}
+\label{fig:log}
+\end{figure}
+
+\subsection{La conversion en jours}
+Le temps du modèle n'a pas d'unité physique, mais la formule~\eqref{eq:horizon} se transpose
+directement à l'atmosphère, à condition d'y lire les deux ingrédients réels : le temps de doublement
+des erreurs dans l'atmosphère, $\tau_2^{\text{atm}}$, et la taille de l'erreur initiale des
+analyses météo rapportée au seuil, $\varepsilon_0/\Delta$ :
+\begin{equation}
+T_{\text{jours}} = \tau_2^{\text{atm}} \times \log_2\!\left(\frac{\Delta}{\varepsilon_0}\right).
+\label{eq:jours}
+\end{equation}
+
+%=============================================================
+\section{Résultats}
+
+\subsection{L'exposant de Lyapunov}
+Les deux méthodes donnent la même valeur, très proche de la référence publiée :
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Grandeur & Valeur \\
+\midrule
+$\lambda$ par la pente (200 paires) & $\mathbf{0{,}901}$ \\
+$\lambda$ par la méthode de Benettin & $0{,}902$ \\
+$\lambda$ de référence (Sprott, 2003) & $0{,}9056$ \\
+Temps de doublement $\tau_2 = \ln 2/\lambda$ & $0{,}77$ unité \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+L'écart à la référence est de $0{,}5\,\%$. La figure~\ref{fig:divergence} montre d'où vient la
+mesure : en échelle logarithmique, l'écart moyen monte en ligne droite sur près de six ordres de
+grandeur, puis plafonne lorsqu'il atteint la taille de l'attracteur.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\linewidth,height=6.4cm,ymode=log,xmin=0,xmax=30,ymin=3e-7,ymax=200,
+  xlabel={temps (unités de Lorenz)},ylabel={écart entre les jumelles $\delta(t)$},
+  grid=major,legend pos=south east]
+\addplot[serieA,line width=1.6pt] table[x=t,y=d] {donnees/divergence.dat};
+\addlegendentry{écart moyen (moyenne géométrique, 200 paires)}
+\addplot[serieB,domain=2.5:16.8] {1e-6*exp(0.9012*x)*0.86};
+\addlegendentry{droite de pente $\lambda = 0{,}901$}
+\addplot[couleurE,line width=1.1pt,densely dotted,domain=0:30] {1.857};
+\addlegendentry{seuil $\Delta$ ($10\,\%$ de la saturation)}
+\draw[serieD] (axis cs:14.97,3e-7) -- (axis cs:14.97,200);
+\node[font=\footnotesize,right,couleurD] at (axis cs:15.1,1e-5) {horizon $\approx 15$};
+\node[font=\footnotesize] at (axis cs:24,60) {saturation};
+\end{axis}
+\end{tikzpicture}
+\caption{Divergence des jumelles. La phase rectiligne est la signature du chaos : l'erreur est
+multipliée par $e$ toutes les $1/\lambda \approx 1{,}1$ unité. Sa pente donne $\lambda$.}
+\label{fig:divergence}
+\end{figure}
+
+\subsection{L'horizon de prévisibilité}
+Avec un écart initial d'un millionième et un seuil $\Delta = 1{,}86$ ($10\,\%$ de l'écart typique
+entre deux états pris au hasard, $\approx 18{,}6$), il faut $\log_2(\Delta/\delta_0) \approx 20{,}8$
+doublements pour atteindre le seuil.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Horizon mesuré, médiane des 200 paires & $\mathbf{15{,}0}$ unités \\
+Dispersion (80\,\% des paires entre) & $13{,}0$ à $17{,}3$ \\
+Horizon théorique $\ln(\Delta/\delta_0)/\lambda$ & $16{,}0$ unités \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La figure~\ref{fig:xt} montre ce que cela signifie concrètement, sur une paire : les deux
+simulations sont indiscernables pendant plus de onze unités de temps, puis divergent brutalement.
+L'horizon mesuré est un peu plus court que la formule, car chaque paire franchit le seuil dès sa
+première fluctuation au-dessus, donc légèrement avant la tendance moyenne.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\linewidth,height=5cm,xmin=0,xmax=25,ymin=-21,ymax=21,
+  xlabel={temps (unités de Lorenz)},ylabel={$x(t)$},axis lines=left,
+  legend style={at={(0.5,-0.38)},anchor=north},legend columns=2]
+\addplot[serieA,line width=1.2pt] table[x=t,y=xa] {donnees/xt.dat};
+\addlegendentry{simulation de référence}
+\addplot[serieB,line width=1pt] table[x=t,y=xb] {donnees/xt.dat};
+\addlegendentry{départ décalé de $10^{-6}$}
+\draw[serieD] (axis cs:11.535,-21) -- (axis cs:11.535,21);
+\node[font=\footnotesize,right,fill=white,inner sep=1pt,text=couleurD] at (axis cs:11.6,18) {ne se ressemblent plus};
+\end{axis}
+\end{tikzpicture}
+\caption{Une paire de jumelles : la composante $x$ (le sens de rotation de la convection) est
+identique pendant longtemps, puis les deux simulations partent chacune sur une aile différente.}
+\label{fig:xt}
+\end{figure}
+
+\subsection{Transposition à l'atmosphère}
+Dans l'atmosphère, les erreurs de grande échelle doublent en $\tau_2^{\text{atm}} \approx 1{,}5$ à
+$2$ jours, et l'erreur des analyses actuelles vaut grosso modo $1/100$ à $1/1000$ de l'écart de
+saturation, soit $\log_2 100 \approx 6{,}6$ à $\log_2 1000 \approx 10$ doublements. La
+formule~\eqref{eq:jours} donne :
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+$\tau_2^{\text{atm}}$ & $\varepsilon_0/\Delta = 1/100$ & $\varepsilon_0/\Delta = 1/1000$ \\
+\midrule
+$1{,}5$ jour & 10 jours & 15 jours \\
+$2$ jours & 13 jours & 20 jours \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+soit un horizon de \textbf{10 à 20 jours, environ deux semaines}, en accord avec les estimations
+de Lorenz (1969) et de Zhang et al. (2019). La figure~\ref{fig:carres} illustre la conséquence de
+la loi logarithmique.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[sq/.style={minimum size=0.78cm,draw,line width=0.8pt}]
+  \foreach \i in {0,...,9} \node[sq,draw=couleurA,fill=couleurA!22] at (\i*0.86,0) {};
+  \foreach \i in {10,11,12} \node[sq,draw=couleurB,fill=couleurB!22,postaction={pattern=north east lines,pattern color=couleurB}] at (\i*0.86,0) {};
+  \node[draw=couleurB,fill=couleurB!22,postaction={pattern=north east lines,pattern color=couleurB},line width=0.8pt,minimum width=0.23cm,minimum height=0.78cm,inner sep=0pt,anchor=west] at (10.79,0) {};
+  \draw[decorate,decoration={brace,mirror,amplitude=6pt},thick,couleurA] (-0.39,-0.55) -- (8.13,-0.55)
+     node[midway,below=7pt,font=\small,align=center] {aujourd'hui : $\approx 10$ doublements\\$\approx 15$ jours};
+  \draw[decorate,decoration={brace,mirror,amplitude=6pt},thick,couleurB] (8.21,-0.55) -- (11.05,-0.55)
+     node[midway,below=7pt,font=\small,align=center] {mesures 10$\times$ meilleures :\\$+3{,}3$ doublements $\approx +5$ jours};
+  \node[font=\footnotesize,black!60,above] at (0,0.42) {1 carré $\approx$ 1,5 jour};
+\end{tikzpicture}
+\caption{Chaque carré est un doublement de l'erreur. Améliorer les mesures d'un facteur 10 ne
+rajoute que trois carrés et un tiers.}
+\label{fig:carres}
+\end{figure}
+
+%=============================================================
+\section{Conclusion et limites}
+
+\subsection{Conclusion}
+Le système de Lorenz est parfaitement déterministe, et pourtant il est imprévisible à long terme.
+Un écart d'un millionième, invisible au départ, double toutes les $0{,}77$ unité de temps
+($\lambda = 0{,}901$, à $0{,}5\,\%$ de la référence) et rend les deux simulations sans rapport après
+15 unités. Transposé à l'atmosphère, ce mécanisme fixe l'horizon de la prévision météorologique à
+environ deux semaines.
+
+Le résultat le plus frappant est la forme de la loi : $T = \ln(\Delta/\delta_0)/\lambda$. Comme
+l'horizon ne dépend que du logarithme de la précision, chaque jour de prévision gagné coûte une
+amélioration multiplicative des observations. Mesurer l'atmosphère dix fois mieux, ce qui
+représenterait un effort considérable, ne rapporterait qu'environ cinq jours. La limite ne vient
+donc ni des ordinateurs ni des modèles : elle est inscrite dans la dynamique même de l'air.
+
+\subsection{Limites}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{La conversion en jours repose sur deux hypothèses sur l'atmosphère} : le temps de
+  doublement des erreurs ($1{,}5$ à $2$ jours) et la taille relative de l'erreur initiale des analyses
+  ($1/100$ à $1/1000$). Elles viennent de la littérature météorologique, pas du modèle de Lorenz,
+  qui ne fournit que la forme de la loi.
+  \item \textbf{Trois variables contre des millions.} L'atmosphère réelle possède une infinité
+  d'échelles. Les petites, comme les orages, ont des temps de doublement bien plus courts que les
+  grandes et contaminent celles-ci par cascade, ce qui raccourcit encore l'horizon. Lorenz 63 ne
+  capture pas cet effet, étudié par Lorenz lui-même en 1969.
+  \item \textbf{Le seuil est un choix.} Définir « ne se ressemblent plus » à $10\,\%$ de la
+  saturation est conventionnel. Grâce à la loi logarithmique, le multiplier ou le diviser par 10 ne
+  déplace l'horizon que de $\ln 10/\lambda \approx 2{,}6$ unités.
+  \item \textbf{La prévisibilité varie selon la situation.} L'horizon va de 13 à 17 unités selon le
+  point de départ : certaines régions de l'attracteur étirent les erreurs plus vite que d'autres,
+  tout comme certaines situations météorologiques sont plus prévisibles que d'autres.
+\end{itemize}
+
+\vspace{0.6em}
+{\footnotesize\textbf{Références.}
+E.\,N. Lorenz (1963), \emph{Deterministic Nonperiodic Flow}, J. Atmos. Sci. 20 ·
+E.\,N. Lorenz (1969), \emph{The predictability of a flow which possesses many scales of motion}, Tellus 21 ·
+G. Benettin et al. (1980), \emph{Lyapunov characteristic exponents for smooth dynamical systems}, Meccanica 15 ·
+J.\,C. Sprott (2003), \emph{Chaos and Time-Series Analysis}, Oxford University Press ·
+F. Zhang et al. (2019), \emph{What is the predictability limit of midlatitude weather?}, J. Atmos. Sci. 76.\par
+Code (Python, NumPy, Matplotlib), animations Manim et données des figures :\\ dépôt \texttt{lorenz-weather-predictability}.}
+
+\end{document}

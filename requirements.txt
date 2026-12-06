@@ -1,0 +1,3 @@
+numpy
+matplotlib
+manim>=0.18   # uniquement pour l'animation, sans LaTeX
