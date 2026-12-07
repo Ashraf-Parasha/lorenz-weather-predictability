@@ -5,7 +5,7 @@ Systèmes dynamiques · chaos · EDO (Runge-Kutta 4) · Python, NumPy, Manim
 
 ![Divergence de deux simulations presque identiques](figures/divergence.png)
 
-📄 [Rapport PDF (7 pages)](rapport/rapport.pdf) · 🎬 Vidéo explicative (5 min) : [français](video/lorenz_video_fr.mp4) · [English](video/lorenz_video_en.mp4) · [animation courte (50 s)](lorenz_effet_papillon.mp4) · 🇬🇧 [Version anglaise de ce projet](https://github.com/Ashraf-Parasha/weather-predictability-lorenz)
+📄 [Rapport PDF (7 pages)](rapport/rapport.pdf) · 🎬 Vidéo explicative (5 min) : [français](video/lorenz_video_fr.mp4) · [anglais](video/lorenz_video_en.mp4) · [animation courte (50 s)](lorenz_effet_papillon.mp4) · 🇬🇧 [Version anglaise de ce projet](https://github.com/Ashraf-Parasha/weather-predictability-lorenz)
 
 ## Problématique
 
@@ -104,4 +104,4 @@ La musique de fond est synthétisée par `video/musique.py`, sans échantillon e
 
 ---
 
-Bilal Ashraf · Master Ingénierie Mathématique, Université Côte d'Azur
+Bilal Ashraf · Master en Ingénierie Mathématique, Université Côte d'Azur
